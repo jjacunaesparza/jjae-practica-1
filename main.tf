@@ -16,9 +16,10 @@ data "aws_ami" "ubuntu" {
 
 resource "aws_instance" "my_first_server" {
   ami           = data.aws_ami.ubuntu.id
-  instance_type = "t3.micro"
+  instance_type = var.instance_type
 
   tags = {
-    Name = "learn-terraform-1"
+    Name = var.instance_name
+    Descripcion = "Instancia EC2 para aprendizaje"
   }
 }
