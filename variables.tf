@@ -9,3 +9,9 @@ variable "instance_type" {
   type        = string
   default     = "t3.micro"
 }
+
+# variable "ecr_access_arns" {
+#   description = "List of ARNs that have read/write access to the ECR repository."
+#   type        = list(string)
+#   default     = ["arn:aws:iam::557643338880:user/juan"]
+# }
