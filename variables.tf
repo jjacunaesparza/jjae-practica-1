@@ -15,3 +15,8 @@ variable "instance_type" {
 #   type        = list(string)
 #   default     = ["arn:aws:iam::557643338880:user/juan"]
 # }
+
+variable "image_tag" {
+  type    = string
+  default = "latest"
+}

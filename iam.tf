@@ -1,13 +1,31 @@
-resource "aws_iam_role" "ecr_role" {
-  name = "jjae-ecr-access-role"
+# resource "aws_iam_role" "ecr_role" {
+#   name = "jjae-ecr-access-role"
+
+#   assume_role_policy = jsonencode({
+#     Version = "2012-10-17"
+#     Statement = [{
+#       Effect = "Allow"
+#       Principal = {
+#         Service = [
+#         "ec2.amazonaws.com",
+#         "ecs-tasks.amazonaws.com"
+#         ]
+#       }
+#       Action = "sts:AssumeRole"
+#     }]
+#   })
+# }
+
+resource "aws_iam_role" "ecs_execution_role" {
+  name = "jjae-ecs-execution-role"
 
   assume_role_policy = jsonencode({
-    Version = "2012-10-17"
+    Version = "2012-10-17",
     Statement = [{
-      Effect = "Allow"
+      Effect = "Allow",
       Principal = {
-        Service = "ec2.amazonaws.com"
-      }
+        Service = "ecs-tasks.amazonaws.com"
+      },
       Action = "sts:AssumeRole"
     }]
   })

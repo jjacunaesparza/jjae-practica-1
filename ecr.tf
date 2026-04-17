@@ -3,9 +3,6 @@ module "ecr" {
 
   repository_name = "jjae-webapp"
 
-  depends_on = [aws_iam_role.ecr_role]
-  repository_read_write_access_arns = [aws_iam_role.ecr_role.arn]
-
   repository_lifecycle_policy = jsonencode({
     rules = [
       {
