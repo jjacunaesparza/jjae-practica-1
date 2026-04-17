@@ -10,29 +10,73 @@ resource "aws_cloudwatch_log_group" "logs_jjae_webapp" {
 
 # Task definition para Fargate, que define cómo se ejecutará nuestra aplicación en ECS. Aquí especificamos la imagen del contenedor, los recursos asignados, y la configuración de logs.
 resource "aws_ecs_task_definition" "task" {
-  family = "jjae-rickandmorty"
-  network_mode = "awsvpc"
-  requires_compatibilities = [ "FARGATE" ]
-  cpu = "256" # Asigno un cuarto de core, 0.25 vCPU; 1 vCPU = 1024 CPU units
-  memory = "512" # Asigno 512 MB de RAM, el mínimo para Fargate es 512 MB
+  family                   = "jjae-rickandmorty"
+  network_mode             = "awsvpc"
+  requires_compatibilities = ["FARGATE"]
+  cpu                      = "256" # Asigno un cuarto de core, 0.25 vCPU; 1 vCPU = 1024 CPU units
+  memory                   = "512" # Asigno 512 MB de RAM, el mínimo para Fargate es 512 MB
   container_definitions = jsonencode([{
-    name = "rickandmorty-webapp",
+    name  = "rickandmorty-webapp",
     image = "${module.ecr.repository_url}:${var.image_tag}",
     portMappings = [
       {
         containerPort = 3000,
-        hostPort = 3000
+        hostPort      = 3000
       }
     ],
     logConfiguration = {
       logDriver = "awslogs",
       options = {
-        awslogs-group = "/ecs/jjae-ecs-cluster"
-        awslogs-region = "us-east-1"
+        awslogs-group         = "/ecs/jjae-ecs-cluster"
+        awslogs-region        = "us-east-1"
         awslogs-stream-prefix = "ecs"
       }
     }
   }])
 
   execution_role_arn = aws_iam_role.ecs_execution_role.arn
+}
+
+# Security group para el servicio ECS, que permite el tráfico entrante al puerto 3000 (donde corre nuestra aplicación) y permite todo el tráfico saliente.
+module "web_server_sg" {
+  source = "terraform-aws-modules/security-group/aws"
+
+  name   = "ecs-sg-jjae"
+  vpc_id = module.vpc.vpc_id
+
+  ingress_with_cidr_blocks = [
+    {
+      from_port   = 3000
+      to_port     = 3000
+      protocol    = "tcp"
+      description = "Allow inbound traffic to web app"
+      cidr_blocks = "0.0.0.0/0"
+    }
+  ]
+
+  egress_with_cidr_blocks = [
+    {
+      from_port   = 0
+      to_port     = 0
+      protocol    = "tcp"
+      description = "Allow all outbound"
+      cidr_blocks = "0.0.0.0/0"
+    }
+  ]
+}
+
+# Servicio ECS que ejecuta la tarea definida anteriormente. Aquí especificamos el cluster donde se ejecutará, la definición de la tarea, el tipo de lanzamiento (Fargate), y la configuración de red (subnets y security groups).
+resource "aws_ecs_service" "service" {
+  name = "jjae-rickandmorty"
+  cluster = aws_ecs_cluster.cluster.id
+  task_definition = aws_ecs_task_definition.task.arn
+  launch_type = "FARGATE"
+
+  network_configuration {
+    subnets = module.vpc.public_subnets # No se usan [ ] porque el modulo VPC ya epone en sus outputs una lista de subnets publicas
+    security_groups = [ module.web_server_sg.security_group_id ]
+    assign_public_ip = true
+  }
+
+  desired_count = 1 # Cantidad de contenedores que queremos ejecutar. En este caso, solo uno para probar la aplicación.
 }
