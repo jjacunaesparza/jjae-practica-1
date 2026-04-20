@@ -20,6 +20,7 @@ resource "aws_ecs_task_definition" "task" {
   requires_compatibilities = [local.launch-type]
   cpu                      = "256" # Asigno un cuarto de core, 0.25 vCPU; 1 vCPU = 1024 CPU units
   memory                   = "512" # Asigno 512 MB de RAM, el mínimo para Fargate es 512 MB
+
   container_definitions = jsonencode([{
     name  = "rickandmorty-webapp",
     image = "${module.ecr.repository_url}:${var.image_tag}",
