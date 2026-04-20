@@ -17,6 +17,31 @@ variable "instance_type" {
 # }
 
 variable "image_tag" {
+  description = "Tag for the Docker image to be pushed to ECR."
   type    = string
   default = "latest"
+}
+
+variable "vpc_cidr" {
+  description = "CIDR block for the VPC."
+  type        = string
+  default     = "10.0.0.0/16"
+}
+
+variable "enable-dns" {
+  description = "Enable DNS support for the VPC."
+  type    = bool
+  default = true
+}
+
+variable "subject" {
+  description = "Subject for the Docker image to be pushed to ECR."
+  type    = string
+  default = "jjae"
+}
+
+variable "port" {
+  description = "Port for the Docker container."
+  type    = number
+  default = 3000
 }

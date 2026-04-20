@@ -1,16 +1,16 @@
 resource "aws_ecs_cluster" "cluster" {
-  name = "jjae-ecs-cluster"
+  name = "${var.subject}-ecs-cluster"
 }
 
 # Esto es para crear un grupo de logs en CloudWatch, que luego usaremos para almacenar los logs de nuestra aplicación.
 resource "aws_cloudwatch_log_group" "logs_jjae_webapp" {
-  name              = "/ecs/jjae-ecs-cluster"
+  name              = "/ecs/${var.subject}-ecs-cluster"
   retention_in_days = 3
 }
 
 # Task definition para Fargate, que define cómo se ejecutará nuestra aplicación en ECS. Aquí especificamos la imagen del contenedor, los recursos asignados, y la configuración de logs.
 resource "aws_ecs_task_definition" "task" {
-  family                   = "jjae-rickandmorty"
+  family                   = "${var.subject}-rickandmorty"
   network_mode             = "awsvpc"
   requires_compatibilities = ["FARGATE"]
   cpu                      = "256" # Asigno un cuarto de core, 0.25 vCPU; 1 vCPU = 1024 CPU units
@@ -20,8 +20,8 @@ resource "aws_ecs_task_definition" "task" {
     image = "${module.ecr.repository_url}:${var.image_tag}",
     portMappings = [
       {
-        containerPort = 3000,
-        hostPort      = 3000
+        containerPort = "${var.port}",
+        hostPort      = "${var.port}"
       }
     ],
     logConfiguration = {
@@ -41,13 +41,13 @@ resource "aws_ecs_task_definition" "task" {
 module "web_server_sg" {
   source = "terraform-aws-modules/security-group/aws"
 
-  name   = "ecs-sg-jjae"
+  name   = "ecs-sg-${var.subject}"
   vpc_id = module.vpc.vpc_id
 
   ingress_with_cidr_blocks = [
     {
-      from_port   = 3000
-      to_port     = 3000
+      from_port   = "${var.port}"
+      to_port     = "${var.port}"
       protocol    = "tcp"
       description = "Allow inbound traffic to web app"
       cidr_blocks = "0.0.0.0/0"
@@ -67,7 +67,7 @@ module "web_server_sg" {
 
 # Servicio ECS que ejecuta la tarea definida anteriormente. Aquí especificamos el cluster donde se ejecutará, la definición de la tarea, el tipo de lanzamiento (Fargate), y la configuración de red (subnets y security groups).
 resource "aws_ecs_service" "service" {
-  name = "jjae-rickandmorty"
+  name = "${var.subject}-rickandmorty"
   cluster = aws_ecs_cluster.cluster.id
   task_definition = aws_ecs_task_definition.task.arn
   launch_type = "FARGATE"

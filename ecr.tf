@@ -1,7 +1,7 @@
 module "ecr" {
   source = "terraform-aws-modules/ecr/aws"
 
-  repository_name = "jjae-webapp"
+  repository_name = "${var.subject}-webapp"
 
   repository_lifecycle_policy = jsonencode({
     rules = [
