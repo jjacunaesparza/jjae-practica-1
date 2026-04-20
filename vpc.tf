@@ -6,9 +6,9 @@ module "vpc" {
 #  cidr = "10.0.0.0/16"
   cidr = var.vpc_cidr
 
-  azs             = ["us-east-1a", "us-east-1b"]
-  public_subnets  = ["10.0.1.0/24", "10.0.2.0/24"]
-  private_subnets = ["10.0.3.0/24", "10.0.4.0/24"]
+  azs             = ["${var.azs[0]}", "${var.azs[1]}"]
+  public_subnets  = ["${var.public_subnets[0]}", "${var.public_subnets[1]}"]
+  private_subnets = ["${var.private_subnets[0]}", "${var.private_subnets[1]}"]
 
   # Nombres para las subnets (opcional, pero útil para identificar recursos)
   public_subnet_names  = ["${var.subject}-subnet-public-a", "${var.subject}-subnet-public-b"]

@@ -1,3 +1,8 @@
+locals {  # Ejemplo de definicion de variables locales para el tipo de lanzamiento y la asignación de IP pública, que luego usaré en la definición del servicio ECS.
+  launch-type = "FARGATE"
+  public-ip = true
+}
+
 resource "aws_ecs_cluster" "cluster" {
   name = "${var.subject}-ecs-cluster"
 }
@@ -12,7 +17,7 @@ resource "aws_cloudwatch_log_group" "logs_jjae_webapp" {
 resource "aws_ecs_task_definition" "task" {
   family                   = "${var.subject}-rickandmorty"
   network_mode             = "awsvpc"
-  requires_compatibilities = ["FARGATE"]
+  requires_compatibilities = [local.launch-type]
   cpu                      = "256" # Asigno un cuarto de core, 0.25 vCPU; 1 vCPU = 1024 CPU units
   memory                   = "512" # Asigno 512 MB de RAM, el mínimo para Fargate es 512 MB
   container_definitions = jsonencode([{
@@ -28,7 +33,7 @@ resource "aws_ecs_task_definition" "task" {
       logDriver = "awslogs",
       options = {
         awslogs-group         = "/ecs/jjae-ecs-cluster"
-        awslogs-region        = "us-east-1"
+        awslogs-region        = "${var.region}"
         awslogs-stream-prefix = "ecs"
       }
     }
@@ -70,12 +75,12 @@ resource "aws_ecs_service" "service" {
   name = "${var.subject}-rickandmorty"
   cluster = aws_ecs_cluster.cluster.id
   task_definition = aws_ecs_task_definition.task.arn
-  launch_type = "FARGATE"
+  launch_type = local.launch-type
 
   network_configuration {
     subnets = module.vpc.public_subnets # No se usan [ ] porque el modulo VPC ya epone en sus outputs una lista de subnets publicas
     security_groups = [ module.web_server_sg.security_group_id ]
-    assign_public_ip = true
+    assign_public_ip = local.public-ip
   }
 
   desired_count = 1 # Cantidad de contenedores que queremos ejecutar. En este caso, solo uno para probar la aplicación.
