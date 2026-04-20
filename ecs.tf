@@ -79,7 +79,7 @@ resource "aws_ecs_service" "service" {
   launch_type     = local.launch-type
 
   network_configuration {
-    subnets          = module.vpc.public_subnets # No se usan [ ] porque el modulo VPC ya epone en sus outputs una lista de subnets publicas
+    subnets          = module.vpc.public_subnets # No se usan [ ] porque el modulo VPC ya pone en sus outputs una lista de subnets publicas
     security_groups  = [module.web_server_sg.security_group_id]
     assign_public_ip = local.public-ip
   }
