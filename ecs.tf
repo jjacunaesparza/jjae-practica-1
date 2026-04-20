@@ -1,6 +1,6 @@
-locals {  # Ejemplo de definicion de variables locales para el tipo de lanzamiento y la asignación de IP pública, que luego usaré en la definición del servicio ECS.
+locals { # Ejemplo de definicion de variables locales para el tipo de lanzamiento y la asignación de IP pública, que luego usaré en la definición del servicio ECS.
   launch-type = "FARGATE"
-  public-ip = true
+  public-ip   = true
 }
 
 resource "aws_ecs_cluster" "cluster" {
@@ -29,6 +29,7 @@ resource "aws_ecs_task_definition" "task" {
         hostPort      = "${var.port}"
       }
     ],
+
     logConfiguration = {
       logDriver = "awslogs",
       options = {
@@ -51,8 +52,8 @@ module "web_server_sg" {
 
   ingress_with_cidr_blocks = [
     {
-      from_port   = "${var.port}"
-      to_port     = "${var.port}"
+      from_port   = var.port
+      to_port     = var.port
       protocol    = "tcp"
       description = "Allow inbound traffic to web app"
       cidr_blocks = "0.0.0.0/0"
@@ -72,14 +73,14 @@ module "web_server_sg" {
 
 # Servicio ECS que ejecuta la tarea definida anteriormente. Aquí especificamos el cluster donde se ejecutará, la definición de la tarea, el tipo de lanzamiento (Fargate), y la configuración de red (subnets y security groups).
 resource "aws_ecs_service" "service" {
-  name = "${var.subject}-rickandmorty"
-  cluster = aws_ecs_cluster.cluster.id
+  name            = "${var.subject}-rickandmorty"
+  cluster         = aws_ecs_cluster.cluster.id
   task_definition = aws_ecs_task_definition.task.arn
-  launch_type = local.launch-type
+  launch_type     = local.launch-type
 
   network_configuration {
-    subnets = module.vpc.public_subnets # No se usan [ ] porque el modulo VPC ya epone en sus outputs una lista de subnets publicas
-    security_groups = [ module.web_server_sg.security_group_id ]
+    subnets          = module.vpc.public_subnets # No se usan [ ] porque el modulo VPC ya epone en sus outputs una lista de subnets publicas
+    security_groups  = [module.web_server_sg.security_group_id]
     assign_public_ip = local.public-ip
   }
 
