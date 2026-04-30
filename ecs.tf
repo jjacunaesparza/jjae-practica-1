@@ -23,7 +23,7 @@ resource "aws_ecs_task_definition" "task" {
 
   container_definitions = jsonencode([{
     name  = "rickandmorty-webapp",
-    image = "${module.ecr.repository_url}:${var.image_tag}",
+    image = "${module.ecr.repository_url}:latest",
     portMappings = [
       {
         containerPort = "${var.port}",
@@ -34,7 +34,7 @@ resource "aws_ecs_task_definition" "task" {
     logConfiguration = {
       logDriver = "awslogs",
       options = {
-        awslogs-group         = "/ecs/jjae-ecs-cluster"
+        awslogs-group         = "/ecs/${var.subject}-ecs-cluster"
         awslogs-region        = "${var.region}"
         awslogs-stream-prefix = "ecs"
       }
@@ -85,5 +85,6 @@ resource "aws_ecs_service" "service" {
     assign_public_ip = local.public-ip
   }
 
-  desired_count = 1 # Cantidad de contenedores que queremos ejecutar. En este caso, solo uno para probar la aplicación.
+  desired_count = 1  # Cantidad de contenedores que queremos ejecutar. En este caso, solo uno para probar la aplicación.
+  force_new_deployment = true # Esto fuerza a que cada vez que apliquemos cambios, se despliegue una nueva versión de la tarea, lo cual es útil para ver los cambios reflejados inmediatamente.
 }
